@@ -4,14 +4,14 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-        - 'utilization/**'
-        - 'tests/**'
-        - '.github/workflows/**'
+      - 'utilization/**'
+      - 'tests/**'
+      - '.github/workflows/**'
 
 jobs:
   Pytest:
     name: subtest
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     strategy:
       matrix:
         group: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -40,9 +40,12 @@ jobs:
           uv pip install -r tests/requirements-tests.txt --system || uv pip install -r tests/requirements-tests.txt --system
           uv pip install vllm --no-build-isolation --system
       - name: Run tests
-        run: pytest --cov --junit-xml=test-results.xml --splits 12 --group ${{ matrix.group }} --reruns 3 --only-rerun PermissionError --durations-path .github/.test_durations --splitting-algorithm least_duration
+        run: pytest --cov --junit-xml=test-results.xml --splits 12 --group ${{ 
+          matrix.group }} --reruns 3 --only-rerun PermissionError 
+          --durations-path .github/.test_durations --splitting-algorithm 
+          least_duration
         env:
-            GITHUB_ACTION: 1
+          GITHUB_ACTION: 1
       - name: Surface failing tests
         if: always()
         uses: pmeier/pytest-results-action@v0.7.1
@@ -72,7 +75,7 @@ jobs:
 
   Coverage:
     needs: Pytest
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@v3
       - name: Set up Python 3.8.18
